@@ -11,17 +11,21 @@ def load_data():
     base_dir = Path(__file__).parent.parent
     db_path = base_dir / "data" / "olist.db"
     
-    if not db_path.exists():
+    csv_path = base_dir / "data" / "orders_fact.csv"
+    
+    if db_path.exists():
+        conn = sqlite3.connect(db_path)
+        try:
+            df = pd.read_sql("SELECT * FROM orders_fact", conn)
+        except Exception as e:
+            df = pd.DataFrame()
+        finally:
+            conn.close()
+        return df
+    elif csv_path.exists():
+        return pd.read_csv(csv_path)
+    else:
         return None
-        
-    conn = sqlite3.connect(db_path)
-    try:
-        df = pd.read_sql("SELECT * FROM orders_fact", conn)
-    except Exception as e:
-        df = pd.DataFrame()
-    finally:
-        conn.close()
-    return df
 
 st.title("Olist Delivery Risk & Customer Intelligence Dashboard")
 
