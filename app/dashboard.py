@@ -73,7 +73,14 @@ with tab2:
         ).reset_index()
         
         seller_summary = seller_summary[seller_summary['total_orders'] >= 10].sort_values('late_pct', ascending=False)
-        st.dataframe(seller_summary, use_container_width=True)
+        seller_summary.insert(0, 'Rank', range(1, len(seller_summary) + 1))
+        seller_summary = seller_summary.rename(columns={
+            'seller_id': 'Seller (Anonymized UUID)',
+            'total_orders': 'Total Orders',
+            'late_pct': 'Late Delivery Rate (%)',
+            'total_revenue': 'Total Revenue ($)'
+        })
+        st.dataframe(seller_summary, use_container_width=True, hide_index=True)
     else:
         st.warning("seller_id not fully populated or missing in orders_fact. Ensure SQL Query 2 is implemented correctly.")
 
